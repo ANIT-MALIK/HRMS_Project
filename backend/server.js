@@ -1,4 +1,10 @@
 import express from 'express';
+import dotenv from 'dotenv';
+import connectDB from './config/db.js';
+import dns from "node:dns/promises";
+dns.setServers(["8.8.8.8", "1.1.1.1"]);
+
+dotenv.config();
 const app = express();
 const port = 4000;
 
@@ -12,6 +18,8 @@ app.post('/employee', (req, res) => {
   console.log(req.body);
   res.send('Employee added successfully!');
 }); 
+
+connectDB();
 
 app.listen(port, () => {
   console.log(`Server is running on port ${port}`);
