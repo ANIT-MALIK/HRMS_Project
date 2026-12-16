@@ -2,6 +2,7 @@ import express from 'express';
 import dotenv from 'dotenv';
 import connectDB from './config/db.js';
 import dns from "node:dns/promises";
+import employeeRoutes from "./routes/employeeRoutes.js";
 dns.setServers(["8.8.8.8", "1.1.1.1"]);
 
 dotenv.config();
@@ -10,10 +11,12 @@ const port = 4000;
 
 app.use(express.json());
 
+app.use("/api/employees", employeeRoutes);
+
 app.get('/employee', (req, res) => {
   res.send('Employee management system');
 });
-
+  
 app.post('/employee', (req, res) => {
   console.log(req.body);
   res.send('Employee added successfully!');
