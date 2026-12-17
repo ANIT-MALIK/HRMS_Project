@@ -1,122 +1,179 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useState } from "react";
+import axios from "axios";
+
+const API_URL = "http://localhost:4000/api/employees";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [employees, setEmployees] = useState([]);
+  const [employeeId, setEmployeeId] = useState("");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [department, setDepartment] = useState("");
+  const [editingId, setEditingId] = useState(null);
+  const [errorMsg, setErrorMsg] = useState("");
+
+  const fetchEmployees = async () => {
+    try {
+      setErrorMsg("");
+      const res = await axios.get(API_URL);
+      setEmployees(res.data);
+    } catch (err) {
+      console.error("Fetch error:", err);
+      setErrorMsg("Could not load employees. Is backend running on port 4000?");
+    }
+  };
+
+  useEffect(() => {
+    let active = true;
+    axios
+      .get(API_URL)
+      .then((res) => {
+        if (active) setEmployees(res.data);
+      })
+      .catch((err) => {
+        console.error("Initial fetch error:", err);
+        if (active) {
+          setErrorMsg("Could not load employees. Is backend running on port 4000?");
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const resetForm = () => {
+    setEmployeeId("");
+    setName("");
+    setEmail("");
+    setDepartment("");
+    setEditingId(null);
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!employeeId || !name || !email) {
+      alert("Please fill Employee ID, Name, and Email");
+      return;
+    }
+
+    const payload = {
+      employeeId,
+      name,
+      email,
+      department: department || "General",
+    };
+
+    try {
+      setErrorMsg("");
+      if (editingId) {
+        await axios.put(`${API_URL}/${editingId}`, payload);
+      } else {
+        await axios.post(API_URL, payload);
+      }
+      resetForm();
+      fetchEmployees();
+    } catch (err) {
+      console.error("Save error:", err);
+      setErrorMsg("Failed to save employee. Check console or backend logs.");
+    }
+  };
+
+  const handleEdit = (emp) => {
+    setEditingId(emp._id);
+    setEmployeeId(emp.employeeId || "");
+    setName(emp.name || "");
+    setEmail(emp.email || "");
+    setDepartment(emp.department || "");
+  };
+
+  const handleDelete = async (id) => {
+    try {
+      setErrorMsg("");
+      await axios.delete(`${API_URL}/${id}`);
+      if (editingId === id) resetForm();
+      fetchEmployees();
+    } catch (err) {
+      console.error("Delete error:", err);
+      setErrorMsg("Failed to delete employee.");
+    }
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
+    <div style={{ padding: "24px", fontFamily: "sans-serif", maxWidth: "800px" }}>
+      <h1>HRMS Employee Portal</h1>
+
+      {errorMsg && (
+        <p style={{ color: "crimson", fontWeight: "bold" }}>{errorMsg}</p>
+      )}
+
+      <form onSubmit={handleSubmit} style={{ marginBottom: "24px" }}>
+        <input
+          placeholder="Employee ID (e.g. EMP02)"
+          value={employeeId}
+          onChange={(e) => setEmployeeId(e.target.value)}
+          style={{ marginRight: "8px", marginBottom: "8px" }}
+        />
+        <input
+          placeholder="Name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          style={{ marginRight: "8px", marginBottom: "8px" }}
+        />
+        <input
+          placeholder="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          style={{ marginRight: "8px", marginBottom: "8px" }}
+        />
+        <input
+          placeholder="Department"
+          value={department}
+          onChange={(e) => setDepartment(e.target.value)}
+          style={{ marginRight: "8px", marginBottom: "8px" }}
+        />
+        <button type="submit">
+          {editingId ? "Update Employee" : "Add Employee"}
         </button>
-      </section>
+        {editingId && (
+          <button
+            type="button"
+            onClick={resetForm}
+            style={{ marginLeft: "8px" }}
+          >
+            Cancel
+          </button>
+        )}
+      </form>
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
+      {employees.length === 0 ? (
+        <p>No employees found yet.</p>
+      ) : (
+        <ul style={{ paddingLeft: "18px" }}>
+          {employees.map((emp) => (
+            <li key={emp._id} style={{ marginBottom: "10px" }}>
+              <strong>{emp.name}</strong> ({emp.employeeId}) — {emp.email} —{" "}
+              {emp.department}
+              <button
+                type="button"
+                onClick={() => handleEdit(emp)}
+                style={{ marginLeft: "10px" }}
+              >
+                Edit
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDelete(emp._id)}
+                style={{ marginLeft: "6px" }}
+              >
+                Delete
+              </button>
             </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+          ))}
+        </ul>
+      )}
+    </div>
+  );
 }
 
-export default App
+export default App;
