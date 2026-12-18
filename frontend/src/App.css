@@ -381,3 +381,39 @@
   font-size: 0.9rem;
   margin: 8px 0;
 }
+
+.badge-pending {
+  background-color: #2d1e07;
+  border: 1px solid #854d0e;
+  color: #fde047;
+}
+
+.badge-approved,
+.badge-paid {
+  background-color: #052e16;
+  border: 1px solid #166534;
+  color: #86efac;
+}
+
+.badge-rejected {
+  background-color: #2a1215;
+  border: 1px solid #7f1d1d;
+  color: #fca5a5;
+}
+
+.table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.net-preview {
+  grid-column: 1 / -1;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background-color: #0d1526;
+  border: 1px solid #1e293b;
+  color: #93c5fd;
+  font-size: 0.9rem;
+  font-weight: 600;
+}

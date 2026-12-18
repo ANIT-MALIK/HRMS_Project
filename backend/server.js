@@ -4,6 +4,8 @@ import connectDB from "./config/db.js";
 import dns from "node:dns/promises";
 import employeeRoutes from "./routes/employeeRoutes.js";
 import attendanceRoutes from "./routes/attendanceRoutes.js";
+import leaveRoutes from "./routes/leaveRoutes.js";
+import salaryRoutes from "./routes/salaryRoutes.js";
 import cors from "cors";
 
 dns.setServers(["8.8.8.8", "1.1.1.1"]);
@@ -17,6 +19,8 @@ app.use(express.json());
 
 app.use("/api/employees", employeeRoutes);
 app.use("/api/attendance", attendanceRoutes);
+app.use("/api/leaves", leaveRoutes);
+app.use("/api/salaries", salaryRoutes);
 
 app.get("/employee", (req, res) => {
   res.send("Employee management system");
