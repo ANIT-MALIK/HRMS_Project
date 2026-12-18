@@ -29,6 +29,7 @@ router.post("/", async (req, res) => {
 
     const record = new Attendance({
       employeeId: employee.employeeId,
+      name: employee.name,
       date,
       status,
     });
@@ -40,7 +41,6 @@ router.post("/", async (req, res) => {
   }
 });
 
-
 router.delete("/", async (req, res) => {
   try {
     await Attendance.deleteMany({});
@@ -49,6 +49,5 @@ router.delete("/", async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 });
-
 
 export default router;
