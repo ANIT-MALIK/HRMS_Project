@@ -12,13 +12,15 @@ router.get("/", async (req, res) => {
   }
 });
 
-
 router.post("/", async (req, res) => {
   try {
     const employee = new Employee(req.body);
     const savedEmployee = await employee.save();
     res.status(201).json(savedEmployee);
   } catch (err) {
+    if (err.code === 11000) {
+      return res.status(400).json({ message: "Employee ID already exists" });
+    }
     res.status(400).json({ message: err.message });
   }
 });
@@ -26,10 +28,13 @@ router.post("/", async (req, res) => {
 router.put("/:id", async (req, res) => {
   try {
     const updated = await Employee.findByIdAndUpdate(req.params.id, req.body, {
-      returnDocument: 'after'
+      returnDocument: "after",
     });
     res.json(updated);
   } catch (err) {
+    if (err.code === 11000) {
+      return res.status(400).json({ message: "Employee ID already exists" });
+    }
     res.status(400).json({ message: err.message });
   }
 });
@@ -42,6 +47,5 @@ router.delete("/:id", async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 });
-
 
 export default router;

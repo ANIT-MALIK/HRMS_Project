@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 
 const employeeSchema = new mongoose.Schema(
   {
-    employeeId: { type: String, required: true unique: true, trim: true},
+    employeeId: { type: String, required: true, unique: true, trim: true },
     name: { type: String, required: true },
     email: { type: String, required: true },
     department: { type: String, default: "General" },
